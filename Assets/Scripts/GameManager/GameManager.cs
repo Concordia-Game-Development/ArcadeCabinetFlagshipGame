@@ -48,6 +48,8 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        Debug.Log(newState, this);
+
         _gameState.ExitState();
         _gameState = newState;
         newState.EnterState();
@@ -65,6 +67,8 @@ public class GameManager : MonoBehaviour
     private void InitStateMachine()
     {
         _statesDict.Add(GameStateId.Null, new NullState());
+        _statesDict.Add(GameStateId.EnteringRoom, new EnteringRoomState());
+        _statesDict.Add(GameStateId.ExitingRoom, new ExitingRoomState());
 
         _gameState = GetState(DefaultStateId);
         _gameState.EnterState();
@@ -94,6 +98,24 @@ public class GameManager : MonoBehaviour
 
     // The "manager" part of the GameLoop class.
     #region GameManager
+    public RoomSpawner roomSpawner = null;
+    public RoomSwitchOverlay roomSwitchOverlay = null;
+
+
+    #region Players
     // TODO : Players references.
+    public void CenterPlayers()
+    {
+
+    }
+    #endregion
+
+
+    #region Input
+    public void FreezeInput(bool doFreeze = true)
+    {
+
+    }
+    #endregion
     #endregion
 }

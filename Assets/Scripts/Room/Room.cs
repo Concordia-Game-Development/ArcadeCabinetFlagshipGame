@@ -15,7 +15,7 @@ public class Room : MonoBehaviour
 
 
     // The RoomSpawner responsible for this room.
-    public RoomSpawner spawner = null;
+    public RoomSpawner spawner => GameManager.Loop.roomSpawner;
     // The opposite direction from which the room was entered (ExitDirection.Right means that the room was entered from the left).
     public ExitDirection entryDirection = ExitDirection.None;
     // The direction from which the room was exited.
@@ -24,7 +24,6 @@ public class Room : MonoBehaviour
 
     void Start()
     {
-        TeleportPlayer();
         EnterRoom();
         // TEMP : See TempClearRoom() definition.
         StartCoroutine(TempClearRoom());
@@ -35,6 +34,7 @@ public class Room : MonoBehaviour
     // Going into the next room, triggered by the child RoomExit.
     public void NextRoom()
     {
+        GameManager.Loop.ChangeState(GameStateId.ExitingRoom);
         StartCoroutine(NextRoomTransition());
     }
 
@@ -50,19 +50,13 @@ public class Room : MonoBehaviour
 
     // Upon creating the room.
     #region Room Initialization
-
-
-    // Putting the players at the entrance.
-    private void TeleportPlayer()
-    {
-
-    }
-
-
     // Called upon entering the room.
     private void EnterRoom()
     {
+        GameManager.Loop.ChangeState(GameStateId.EnteringRoom);
+        GameManager.Loop.CenterPlayers();
         StartCoroutine(EnterRoomTransition());
+        GameManager.Loop.FreezeInput(false);
     }
     #endregion
 
@@ -188,7 +182,7 @@ public class Room : MonoBehaviour
     // Calling transitions between rooms.
     #region Room Transition
     // The room transition overlay.
-    public RoomSwitchOverlay overlay = null;
+    public RoomSwitchOverlay overlay => GameManager.Loop.roomSwitchOverlay;
 
 
     // Coroutine for exiting room.
@@ -199,7 +193,7 @@ public class Room : MonoBehaviour
             yield break;
         }
 
-        // TODO : Freeze inputs
+        GameManager.Loop.FreezeInput();
 
         if (overlay)
         {

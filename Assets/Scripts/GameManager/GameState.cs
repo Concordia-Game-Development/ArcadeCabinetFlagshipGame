@@ -2,19 +2,17 @@ using UnityEngine;
 
 public abstract class GameState
 {
-	protected GameManager manager;
-
-	public GameState()
+	protected GameManager manager
 	{
-		manager = GameManager.Loop;
+		get
+		{
+			return GameManager.Loop;
+		}
 	}
 
 
 	#region State Methods
-	public virtual void EnterState()
-	{
-		Debug.Log(this);
-	}
+	public virtual void EnterState() { }
 
 	public virtual void ExitState() { }
 

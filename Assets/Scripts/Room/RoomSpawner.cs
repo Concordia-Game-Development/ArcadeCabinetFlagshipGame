@@ -6,8 +6,6 @@ using UnityEngine;
 // Room spawning logic.
 public class RoomSpawner : MonoBehaviour
 {
-    // The transition overlay.
-    public RoomSwitchOverlay roomSwitchOverlay = null;
     // The room boundaries
     public RoomBoundaries roomBoundaries = null;
 
@@ -162,11 +160,6 @@ public class RoomSpawner : MonoBehaviour
 
         roomNumber += 1;
         _spawnedRooms.Add(_instance);
-
-        // Passes a reference of the spawner to the room.
-        Room _spawnedRoom = _instance.GetComponent<Room>();
-        _spawnedRoom.spawner = this;
-        _spawnedRoom.overlay = roomSwitchOverlay;
 
         // Returns a reference to the room which was created.
         return _instance;

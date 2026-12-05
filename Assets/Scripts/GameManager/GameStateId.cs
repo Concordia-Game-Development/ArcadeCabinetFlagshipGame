@@ -8,5 +8,5 @@ public enum GameStateId
     ChestSpawn, // After the combat phase during a level. Summons the pan.
     ItemPickup, // The Pan is open, items are waiting to be picked.
     RoomComplete, // Items have been picked up, the exits appear.
-    Exiting, // During the room's end transition.
+    ExitingRoom, // During the room's end transition.
 }
