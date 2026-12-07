@@ -49,7 +49,7 @@ public class RoomSwitchOverlay : MonoBehaviour
         float timer = 0.0f;
         // Gets the initial color of the overlay
         Color color = overlay.color;
-        float initialAlpha = color.a;
+        float initialAlpha = fadeOut ? 1.0f : 0.0f;
         // The alpha value to reach at the end of the fade
         float finalAlpha = fadeOut ? 0.0f : 1.0f;
 

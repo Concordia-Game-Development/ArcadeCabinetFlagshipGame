@@ -6,6 +6,7 @@ using UnityEngine;
 // Room spawning logic.
 public class RoomSpawner : MonoBehaviour
 {
+    public Room currentRoom = null;
     // The room boundaries
     public RoomBoundaries roomBoundaries = null;
 
@@ -67,11 +68,12 @@ public class RoomSpawner : MonoBehaviour
             return;
         }
 
+        currentRoom = _room;
         _room.entryDirection = direction;
     }
 
 
-    // The method to reset the room spawner. It can be called by the game manager or something when the entire party got obliterated.
+    // The method to reset the room spawner. It can be called by the game manager or something once the entire party got obliterated.
     public void ResetRoomSpawner()
     {
         roomNumber = 0;

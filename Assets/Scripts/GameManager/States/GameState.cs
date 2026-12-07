@@ -1,5 +1,7 @@
 using UnityEngine;
 
+
+// Base class for game states.
 public abstract class GameState
 {
 	protected GameManager manager

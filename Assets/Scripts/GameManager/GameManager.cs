@@ -68,6 +68,7 @@ public class GameManager : MonoBehaviour
     {
         _statesDict.Add(GameStateId.Null, new NullState());
         _statesDict.Add(GameStateId.EnteringRoom, new EnteringRoomState());
+        _statesDict.Add(GameStateId.WavePhase, new WavePhaseState());
         _statesDict.Add(GameStateId.ExitingRoom, new ExitingRoomState());
 
         _gameState = GetState(DefaultStateId);
@@ -104,6 +105,7 @@ public class GameManager : MonoBehaviour
 
     #region Players
     // TODO : Players references.
+    public int playerCount = 1; // The number of players in game.
     public void CenterPlayers()
     {
 

@@ -4,7 +4,14 @@ using UnityEngine;
 public class RoomExit : MonoBehaviour
 {
     // The amount of players required to be in the exit at the same time to exit the room.
-    public static int targetPlayerCount = 1;
+    public static int targetPlayerCount
+    {
+        get
+        {
+            return GameManager.Loop.playerCount;
+        }
+    }
+
     // The room this exit belongs to.
     public Room room = null;
     // The exit direction.

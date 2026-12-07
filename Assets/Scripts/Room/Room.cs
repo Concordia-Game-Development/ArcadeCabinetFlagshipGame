@@ -6,14 +6,6 @@ using UnityEngine;
 // Room class. Attaching this to a GameObject will make it a valid room.
 public class Room : MonoBehaviour
 {
-    // TEMP : This is just a temporary method that makes the room clear itself after 3 seconds, to showcase the room spawning and room transition effects.
-    private IEnumerator TempClearRoom()
-    {
-        yield return new WaitForSeconds(2f);
-        ClearRoom();
-    }
-
-
     // The RoomSpawner responsible for this room.
     public RoomSpawner spawner => GameManager.Loop.roomSpawner;
     // The opposite direction from which the room was entered (ExitDirection.Right means that the room was entered from the left).
@@ -25,8 +17,6 @@ public class Room : MonoBehaviour
     void Start()
     {
         EnterRoom();
-        // TEMP : See TempClearRoom() definition.
-        StartCoroutine(TempClearRoom());
     }
 
 
@@ -35,7 +25,6 @@ public class Room : MonoBehaviour
     public void NextRoom()
     {
         GameManager.Loop.ChangeState(GameStateId.ExitingRoom);
-        StartCoroutine(NextRoomTransition());
     }
 
 
@@ -54,9 +43,6 @@ public class Room : MonoBehaviour
     private void EnterRoom()
     {
         GameManager.Loop.ChangeState(GameStateId.EnteringRoom);
-        GameManager.Loop.CenterPlayers();
-        StartCoroutine(EnterRoomTransition());
-        GameManager.Loop.FreezeInput(false);
     }
     #endregion
 
@@ -175,44 +161,6 @@ public class Room : MonoBehaviour
         }
 
         return new Pose(_exitPosition, _exitRotation);
-    }
-    #endregion
-
-
-    // Calling transitions between rooms.
-    #region Room Transition
-    // The room transition overlay.
-    public RoomSwitchOverlay overlay => GameManager.Loop.roomSwitchOverlay;
-
-
-    // Coroutine for exiting room.
-    private IEnumerator NextRoomTransition()
-    {
-        if (!spawner)
-        {
-            yield break;
-        }
-
-        GameManager.Loop.FreezeInput();
-
-        if (overlay)
-        {
-            yield return StartCoroutine(overlay.FadeOut());
-        }
-
-        spawner.SwitchRoom(exitDirection);
-    }
-
-
-    // Coroutine for entering room.
-    private IEnumerator EnterRoomTransition()
-    {
-        if (overlay)
-        {
-            yield return StartCoroutine(overlay.FadeIn());
-        }
-
-        // TODO : Unfreeze inputs
     }
     #endregion
 }
