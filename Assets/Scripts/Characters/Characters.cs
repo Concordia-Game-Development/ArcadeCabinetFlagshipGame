@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+
 using UnityEngine;
 
 /*
@@ -25,6 +26,7 @@ public class Characters : ScriptableObject
 
     [SerializeField] private GameObject weaponPrefab;
     private AllAttacks allAttacks;
+    private float _haste;
 
     //Constructor
     public Characters()
@@ -43,8 +45,11 @@ public class Characters : ScriptableObject
     {
         Debug.Log("primary attack");
 
-        //add speed and damage to the attack options dictionary
-        attackOptions["haste"] = classStats.GetBaseValue(StatType.Haste);
+        //if we passed the checks, it means both cooldowns are up and we can attack
+        _haste = classStats.GetBaseValue(StatType.Haste);
+
+        //add haste and damage to the attack options dictionary
+        attackOptions["haste"] = _haste;
         attackOptions["damage"] = classStats.GetBaseValue(StatType.Damage);
         attackOptions["projectilePrefab"] = projectilePrefab;
 
@@ -55,12 +60,18 @@ public class Characters : ScriptableObject
     public void SecondaryAttack(Dictionary<string, object> attackOptions)
     {
         Debug.Log("secondary attack");
+        
 
+        _haste = classStats.GetBaseValue(StatType.Haste);
         //add speed and damage to the attack options dictionary
-        attackOptions["haste"] = classStats.GetBaseValue(StatType.Haste);
+        attackOptions["haste"] = _haste;
         attackOptions["damage"] = classStats.GetBaseValue(StatType.Damage);
         attackOptions["weaponPrefab"] = weaponPrefab;
 
+        
+
+
         allAttacks.ExecuteSecondaryAttack(characterClass, attackOptions);
     }
+
 }
