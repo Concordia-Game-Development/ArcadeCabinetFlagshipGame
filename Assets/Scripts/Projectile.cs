@@ -14,6 +14,8 @@ public class Projectile : MonoBehaviour
     //TO DO!!!!!!!!!!!! THIS NEEDS TO BE OBTAINED FROM PLAYER STATS
     [SerializeField] private float _range;
 
+    [SerializeField] private float projectileSpeed;
+
     // sets the projectile's information when it is created
     public void CreateProjectile(Vector2Int direction, float haste, float damage)
     {
@@ -39,7 +41,7 @@ public class Projectile : MonoBehaviour
     {
         //removes vector magnitude (length) to keep only direction
         Vector3 moveDirection = new Vector2(_direction.x, _direction.y).normalized;
-        _projectileTransform.position += moveDirection * _haste * Time.deltaTime;
+        _projectileTransform.position += moveDirection * _haste * Time.deltaTime * projectileSpeed;
 
         CheckRange();
     }
