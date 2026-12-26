@@ -20,6 +20,10 @@ public class PlayerAttacks : MonoBehaviour
     private bool _canAttackSecondary;
 
     private float _haste;
+
+    private bool _primaryAttackPressed;
+    private bool _secondaryAttackPressed;
+
   private void Awake()
   {
     InputActions = GameInput.Instance.InputActions;
@@ -37,13 +41,38 @@ public class PlayerAttacks : MonoBehaviour
     _canAttack = true;
     _canAttackPrimary = true;
     _canAttackSecondary = true;
+
+    _primaryAttackPressed = false;
+  }
+
+  private void Update()
+  {
+    if (_primaryAttackPressed)
+    {
+      OnPrimaryAttack(default);
+    }
+    if (_secondaryAttackPressed)
+    {
+      OnSecondaryAttack(default);
+    }
   }
 
   //Primary Attack! projectile
   private void OnPrimaryAttack(InputAction.CallbackContext context)
   {
-
-    //check if the general cooldown is up
+    if (context.started)
+    {
+      
+      UpdateAttackDirection();
+      _primaryAttackPressed = true;
+    }
+    else if(
+      context.canceled    )
+    {
+      _primaryAttackPressed = false;
+      return;
+    }
+     //check if the general cooldown is up
         if(!_canAttack)
         {
             //if cooldown not done, print wait and do nothing
@@ -57,12 +86,15 @@ public class PlayerAttacks : MonoBehaviour
             return;
         }
 
-    UpdateAttackOptions();
+  
     
      //prevent another attack
         _canAttack = false;
         _canAttackPrimary = false;
 
+    
+   
+        UpdateAttackPosition();
         //start the cooldowns
         StartCoroutine(ResetGeneralCooldown());
         StartCoroutine(ResetPrimaryCooldown());
@@ -73,6 +105,17 @@ public class PlayerAttacks : MonoBehaviour
   //Secondary Attack! wide sweep
   private void OnSecondaryAttack(InputAction.CallbackContext context)
   {
+     if (context.started)
+    {
+    UpdateAttackDirection();
+      _secondaryAttackPressed = true;
+    }
+    else if(
+      context.canceled    )
+    {
+      _secondaryAttackPressed = false;
+      return;
+    }
  //check if the general cooldown is up
         if(!_canAttack)
         {
@@ -87,7 +130,7 @@ public class PlayerAttacks : MonoBehaviour
             return;
         }
 
-    UpdateAttackOptions();
+    UpdateAttackPosition();
 
     //prevent another attack
         _canAttack = false;
@@ -103,24 +146,33 @@ public class PlayerAttacks : MonoBehaviour
   {
     InputActions.Player.Enable();
     InputActions.Player.AttackPrimary.performed += OnPrimaryAttack;
+    InputActions.Player.AttackPrimary.started += OnPrimaryAttack;
+    InputActions.Player.AttackPrimary.canceled += OnPrimaryAttack;
     InputActions.Player.AttackSecondary.performed += OnSecondaryAttack;
+    InputActions.Player.AttackSecondary.started += OnSecondaryAttack;
+    InputActions.Player.AttackSecondary.canceled += OnSecondaryAttack;
   }
   //runs when player becomes disabled (death?)
   private void OnDisable()
   {
     InputActions.Player.Disable();
     InputActions.Player.AttackPrimary.performed -= OnPrimaryAttack;
+    InputActions.Player.AttackPrimary.started -= OnPrimaryAttack;
+    InputActions.Player.AttackPrimary.canceled -= OnPrimaryAttack;
     InputActions.Player.AttackSecondary.performed -= OnSecondaryAttack;
+    InputActions.Player.AttackSecondary.started -= OnSecondaryAttack;
+    InputActions.Player.AttackSecondary.canceled -= OnSecondaryAttack;
   }
 
-  private void UpdateAttackOptions()
+  private void UpdateAttackPosition()
   {
-
     attackOptions["position"] = new Vector2(_player.transform.position.x, _player.transform.position.y)
     ;
-    //getting the last direction the player has faced
+  }
+    private void UpdateAttackDirection()
+  {
+     //getting the last direction the player has faced
     attackOptions["direction"] = _player.GetComponent<PlayerMovement>().Direction;
-
   }
 
 //COOLDOWNS------VVVVV
