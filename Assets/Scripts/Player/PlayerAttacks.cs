@@ -11,9 +11,9 @@ public class PlayerAttacks : MonoBehaviour
   private Player _player;
 
   private Dictionary<string, object> attackOptions;
-  [SerializeField] private float generalCooldown;
-  [SerializeField] private float primaryCooldown;
-  [SerializeField] private float secondaryCooldown;
+  [SerializeField] private float generalCooldown = 1.6f;
+  [SerializeField] private float primaryCooldown = 1.6f;
+  [SerializeField] private float secondaryCooldown = 3f;
 
     private bool _canAttack;
     private bool _canAttackPrimary;

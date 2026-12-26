@@ -144,7 +144,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   _range: 5
-  projectileSpeed: 3
+  projectileSpeed: 15
 --- !u!50 &1463314670462422058
 Rigidbody2D:
   serializedVersion: 5
