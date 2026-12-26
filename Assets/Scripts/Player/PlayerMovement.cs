@@ -37,10 +37,10 @@ public class PlayerMovement : MonoBehaviour
   //keeps track of velocity of the change
   private Vector2 _movementInputSmoothVelocity;
   //how fast the player will go from one velocity to another (acceleration?)
-  [SerializeField] private float acceleration;
+  [SerializeField] private float acceleration = 0.1f;
 
   //speed of the player
-  [SerializeField] private float speed;
+  [SerializeField] private float speed = 5f;
 
 
   //for the waiting thing
@@ -84,19 +84,34 @@ public class PlayerMovement : MonoBehaviour
       //if the movement direction isn't 0 update the direction
       if(Vector2Int.RoundToInt(_movementInput) != Vector2Int.zero)
       {
-        Direction = Vector2Int.RoundToInt(_movementInput);
+
+        // get the new direction
+        Vector2Int newDirection = Vector2Int.RoundToInt(_movementInput);
+
+        if (newDirection != Direction && _WaitBeforeMove != null)
+        {
+          StopCoroutine(_WaitBeforeMove);
+          _WaitBeforeMove = null;
+        }
+
+        Direction = newDirection;
         //if you attempt to move, start the coroutine
         //start a new coroutine only if there isn't already one running
         //this coroutine does the quick direction change thing
         if(_WaitBeforeMove == null)
-          {
+        {
           _WaitBeforeMove = StartCoroutine(WaitBeforeMove());
-         }
+        }
 
       }
       else
       //if you're NOT moving
       {
+        if(_WaitBeforeMove != null)
+          {
+          StopCoroutine(_WaitBeforeMove);
+          _WaitBeforeMove = null;
+         }
         _playerSpeed = 0;
       }
   }
@@ -110,7 +125,7 @@ public class PlayerMovement : MonoBehaviour
     {
       Vector2Int _savedDirection = Direction;
      //wait a bit,this is the buffer time the player can use to only change directions, not move
-      yield return new WaitForSeconds(0.35f);
+      yield return new WaitForSeconds(0.10f);
 
      //if you're still looking in the same direction as when you first started moving, move, otherwise it is considered a "flick" and you should only change look direction, not move
       if (_savedDirection == Direction)
