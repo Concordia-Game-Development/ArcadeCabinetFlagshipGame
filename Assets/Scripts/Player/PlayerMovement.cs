@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 
 public class PlayerMovement : MonoBehaviour
@@ -42,6 +43,12 @@ public class PlayerMovement : MonoBehaviour
   [SerializeField] private float speed;
 
 
+  //for the waiting thing
+  private float _playerSpeed;
+  private Coroutine _WaitBeforeMove;
+ 
+
+
   //called when the scene is first initialized
   private void Awake()
   {
@@ -52,7 +59,8 @@ public class PlayerMovement : MonoBehaviour
     InputActions = GameInput.Instance.InputActions;
 
     Direction = new Vector2Int(1, 0);
-
+    _playerSpeed = 0;
+    
 
   }
 
@@ -62,26 +70,59 @@ public class PlayerMovement : MonoBehaviour
     //smooths the movement over a period of time
     _smoothedMovementInput = Vector2.SmoothDamp(_smoothedMovementInput, _movementInput, ref _movementInputSmoothVelocity, acceleration);
     //this moves the player according to whatever input is given
-    _playerRigidbody.linearVelocity = _smoothedMovementInput * speed;
+    _playerRigidbody.linearVelocity = _smoothedMovementInput * _playerSpeed;
   }
 
 
   //Deals with all player movements (does the movement action)
+  //This is called only if the player presses or stops pressing a movement key
   private void MovePlayer(InputAction.CallbackContext context)
   {
 
-    if (context.canceled)
-    {
-      _movementInput = Vector2.zero;
-    }
-    else
-    {
-      Debug.Log(_movementInput);
       _movementInput = context.ReadValue<Vector2>();
-      Direction = Vector2Int.RoundToInt(_movementInput);
-    }
 
+      //if the movement direction isn't 0 update the direction
+      if(Vector2Int.RoundToInt(_movementInput) != Vector2Int.zero)
+      {
+        Direction = Vector2Int.RoundToInt(_movementInput);
+        //if you attempt to move, start the coroutine
+        //start a new coroutine only if there isn't already one running
+        //this coroutine does the quick direction change thing
+        if(_WaitBeforeMove == null)
+          {
+          _WaitBeforeMove = StartCoroutine(WaitBeforeMove());
+         }
 
+      }
+      else
+      //if you're NOT moving
+      {
+        _playerSpeed = 0;
+      }
+  }
+
+// waits before actually letting the player move. This is so it can switch directions without immediately running in that direction
+  private IEnumerator WaitBeforeMove()
+  {
+    Vector2 maxStopSpeed = new Vector2(0.05f, 0.05f);
+    //make sure player is NOT MOVING (or moving very little)
+    if(Mathf.Abs(_playerRigidbody.linearVelocity.x) < maxStopSpeed.x && Mathf.Abs(_playerRigidbody.linearVelocity.y) < maxStopSpeed.y)
+    {
+      Vector2Int _savedDirection = Direction;
+     //wait a bit,this is the buffer time the player can use to only change directions, not move
+      yield return new WaitForSeconds(0.35f);
+
+     //if you're still looking in the same direction as when you first started moving, move, otherwise it is considered a "flick" and you should only change look direction, not move
+      if (_savedDirection == Direction)
+      {
+        _playerSpeed = speed;
+      }
+      else
+      {
+        _playerSpeed = 0;
+      }   
+     }
+     _WaitBeforeMove = null;
   }
 
 
