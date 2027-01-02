@@ -1,16 +1,16 @@
 using System;
 using System.Collections;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 // Room class. Attaching this to a GameObject will make it a valid room.
 public class Room : MonoBehaviour
 {
-    // TEMP : This is just a temporary method that makes the room clear itself after 3 seconds, to showcase the room spawning and room transition effects.
+    // TEMP : This is just a temporary method that makes the room clear itself after 2 seconds, to showcase the room spawning and room transition effects.
+    // Stands in for the wave phase: once enemies exist, call OnWavesCleared() when the last one dies.
     private IEnumerator TempClearRoom()
     {
         yield return new WaitForSeconds(2f);
-        ClearRoom();
+        OnWavesCleared();
     }
 
 
@@ -20,6 +20,8 @@ public class Room : MonoBehaviour
     public ExitDirection entryDirection = ExitDirection.None;
     // The direction from which the room was exited.
     public ExitDirection exitDirection = ExitDirection.None;
+    // The pan and item landing spots for this room's reward phase (child object of the room prefab).
+    public RewardSpawnPoints rewardSpawnPoints = null;
 
 
     void Start()
@@ -31,11 +33,44 @@ public class Room : MonoBehaviour
     }
 
 
+    // Stops listening to the reward phase if the room gets deleted mid-phase.
+    void OnDestroy()
+    {
+        if (RewardPhase.Instance)
+        {
+            RewardPhase.Instance.OnRewardPhaseComplete -= HandleRewardPhaseComplete;
+        }
+    }
+
+
     #region Public Methods
     // Going into the next room, triggered by the child RoomExit.
     public void NextRoom()
     {
         StartCoroutine(NextRoomTransition());
+    }
+
+
+    // Called once every enemy is defeated. Runs the item pick, then clears the room.
+    // Skips straight to ClearRoom() if there's no reward phase in the scene or no spawn points on this room.
+    public void OnWavesCleared()
+    {
+        RewardPhase _rewardPhase = RewardPhase.Instance;
+
+        if (!(_rewardPhase && rewardSpawnPoints))
+        {
+            ClearRoom();
+            return;
+        }
+
+        // Subscribes before starting, in case the phase ends instantly (no players).
+        _rewardPhase.OnRewardPhaseComplete += HandleRewardPhaseComplete;
+
+        if (!_rewardPhase.StartRewardPhase(rewardSpawnPoints))
+        {
+            _rewardPhase.OnRewardPhaseComplete -= HandleRewardPhaseComplete;
+            ClearRoom();
+        }
     }
 
 
@@ -46,6 +81,18 @@ public class Room : MonoBehaviour
         CreateExits();
     }
     #endregion
+
+
+    // Every player picked their item, time to open the exits.
+    private void HandleRewardPhaseComplete()
+    {
+        if (RewardPhase.Instance)
+        {
+            RewardPhase.Instance.OnRewardPhaseComplete -= HandleRewardPhaseComplete;
+        }
+
+        ClearRoom();
+    }
 
 
     // Upon creating the room.

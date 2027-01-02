@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // After a room is cleared: items launch out of the pan, players walk up and each claims exactly one
+// One per scene. Rooms find it through RewardPhase.Instance
 public class RewardPhase : MonoBehaviour
 {
     [SerializeField] private ItemPool _itemPool; // Items that can be offered
@@ -27,17 +28,38 @@ public class RewardPhase : MonoBehaviour
     [SerializeField] private Color _multiHoverColor = new Color(0.65f, 0.3f, 0.95f); // Purple, 2+ players at one item
 
     [Header("Testing")]
-    [SerializeField] private RewardSpawnPoints _testRoom; // Used by the R key until the room system passes its own
-    [SerializeField] private bool _debugStartKey = true;
+    [SerializeField] private RewardSpawnPoints _testRoom; // Used by the R key only
+    [SerializeField] private bool _debugStartKey = false; // Rooms start the phase now, only turn on for testing without rooms
 
     private readonly List<RewardItem> _items = new List<RewardItem>(); // Items still on the ground
     private readonly List<PlayerInventory> _players = new List<PlayerInventory>(); // Every player, index decides their color
     private readonly List<PlayerInventory> _playersStillPicking = new List<PlayerInventory>();
 
+    public static RewardPhase Instance { get; private set; }
+
     public bool IsActive { get; private set; }
     public Color MultiHoverColor => _multiHoverColor;
 
-    public event Action OnRewardPhaseComplete; // The room system listens to this to unlock the next room
+    public event Action OnRewardPhaseComplete; // Rooms listen to this to open their exits
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("More than one RewardPhase in the scene, ignoring " + name, gameObject);
+            return;
+        }
+
+        Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
 
     private void Update()
     {
@@ -48,17 +70,24 @@ public class RewardPhase : MonoBehaviour
     }
 
     // Call this when a room is cleared, passing that room's spawn points
-    public void StartRewardPhase(RewardSpawnPoints room)
+    // Returns false if it couldn't start, so the caller can carry on without it
+    public bool StartRewardPhase(RewardSpawnPoints room)
     {
         if (IsActive)
         {
-            return;
+            return false;
         }
 
         if (room == null || room.Pan == null)
         {
             Debug.LogError("RewardPhase needs a room with a pan assigned");
-            return;
+            return false;
+        }
+
+        if (_itemPool == null || _rewardItemPrefab == null)
+        {
+            Debug.LogError("RewardPhase is missing its Item Pool or Reward Item Prefab", gameObject);
+            return false;
         }
 
         int count = Mathf.Min(_itemCount, room.LandingSpots.Count);
@@ -86,7 +115,8 @@ public class RewardPhase : MonoBehaviour
 
         for (int i = 0; i < offered.Count; i++)
         {
-            RewardItem item = Instantiate(_rewardItemPrefab, room.Pan.position, Quaternion.identity);
+            // Parented to the room so the plates get deleted with it
+            RewardItem item = Instantiate(_rewardItemPrefab, room.Pan.position, Quaternion.identity, room.transform);
             item.Setup(offered[i], this);
             item.Launch(room.Pan.position, room.LandingSpots[i].position, _launchDuration, _launchArcHeight, i * _launchStagger);
             _items.Add(item);
@@ -98,6 +128,8 @@ public class RewardPhase : MonoBehaviour
         {
             EndRewardPhase();
         }
+
+        return true;
     }
 
     public bool IsStillPicking(PlayerInventory player)
